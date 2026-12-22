@@ -1,237 +1,393 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Shashka Online 10×10</title>
+  <title>Shashka Online</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0b0f;
-      --card: #161522;
+      --bg: #09080f;
+      --surface: #141220;
+      --surface-2: #1d1a2e;
       --gold: #f5c542;
-      --text: #f3f4f6;
+      --gold-2: #b9851c;
+      --emerald: #10b981;
+      --rose: #e11d48;
+      --violet: #7c3aed;
+      --text: #f8fafc;
       --muted: #9ca3af;
-      --light-sq: #2b293d;
-      --dark-sq: #14131c;
+      --border: rgba(245, 197, 66, 0.22);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #1b1530 0%, var(--bg) 58%);
       color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px;
-      gap: 12px;
+      padding-bottom: 84px;
     }
     .topbar {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(245, 197, 66, 0.25);
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px;
+      background: rgba(12, 10, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .title { font-weight: 700; color: var(--gold); }
-    .user { font-size: 14px; color: var(--muted); }
-    .controls {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
+    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
+    .pills { display: flex; gap: 6px; font-size: 12px; font-weight: 700; }
+    .pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 999px; color: var(--gold);
     }
-    button {
-      background: var(--gold);
-      color: #111;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 700;
-      cursor: pointer;
+    .container { max-width: 540px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card {
+      background: linear-gradient(145deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
     }
-    .status { font-size: 14px; color: var(--text); }
+    .hero {
+      background: linear-gradient(135deg, rgba(245,197,66,0.18), rgba(124,58,237,0.18) 55%, rgba(225,29,72,0.2));
+      border: 1px solid rgba(245,197,66,0.45);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hero h2 { margin: 0; font-size: 24px; line-height: 1.15; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .btn-gold {
+      width: 100%; border: none; border-radius: 12px; padding: 13px 16px;
+      background: linear-gradient(90deg, var(--gold-2), var(--gold));
+      color: #120f08; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .btn-dark {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+      background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    .mode-tile {
+      border-radius: 15px; padding: 14px; border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+    }
+    .tile-amber { background: linear-gradient(135deg, #3b2414, #1b1524); }
+    .tile-teal { background: linear-gradient(135deg, #0f3b34, #141724); }
+    .tile-rose { background: linear-gradient(135deg, #4b1629, #1b1424); }
+    .tile-purple { background: linear-gradient(135deg, #2d1b4e, #161424); }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 14px; border-radius: 14px; background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+    }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(245,197,66,0.16); color: var(--gold); font-weight: 700; }
+    .profile-head { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--violet));
+      display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: #111;
+    }
+    .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 8px; margin-top: 12px; }
+    .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px; align-items: end; text-align: center; }
+    .pod { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px 14px 8px 8px; padding: 12px 8px; }
+    .pod-1 { padding-top: 22px; border-color: var(--gold); }
+    .screen { display: none; }
+    .screen.active { display: flex; flex-direction: column; gap: 12px; }
+    .board-wrap { display: none; flex-direction: column; gap: 10px; }
+    .board-wrap.active { display: flex; }
     .board {
-      width: min(94vw, 520px);
-      aspect-ratio: 1 / 1;
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      grid-template-rows: repeat(10, 1fr);
-      border: 3px solid var(--gold);
-      border-radius: 10px;
-      overflow: hidden;
+      width: 100%; aspect-ratio: 1 / 1; display: grid;
+      grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr);
+      border: 3px solid var(--gold); border-radius: 12px; overflow: hidden;
     }
-    .cell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
-    }
-    .light { background: var(--light-sq); }
-    .dark { background: var(--dark-sq); }
+    .cell { display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+    .light { background: #2b283d; }
+    .dark { background: #12101a; }
     .selected { outline: 3px solid var(--gold); outline-offset: -3px; }
-    .hint::after {
-      content: "";
-      width: 34%;
-      height: 34%;
-      border-radius: 50%;
-      background: rgba(245, 197, 66, 0.65);
+    .hint::after { content: ""; width: 34%; height: 34%; border-radius: 50%; background: rgba(245,197,66,0.7); }
+    .piece { width: 78%; height: 78%; border-radius: 50%; box-shadow: 0 3px 8px rgba(0,0,0,0.55); }
+    .white-piece { background: #f8fafc; border: 2px solid #cbd5e1; }
+    .black-piece { background: #1c1926; border: 2px solid var(--gold); }
+    .king { outline: 2px dashed var(--gold); outline-offset: -4px; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(12, 10, 20, 0.96); border-top: 1px solid var(--border); padding: 6px 4px;
     }
-    .piece {
-      width: 78%;
-      height: 78%;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    .nav button {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; cursor: pointer;
     }
-    .white-piece { background: #f8fafc; color: #111; border: 2px solid #cbd5e1; }
-    .black-piece { background: #1f2937; color: var(--gold); border: 2px solid var(--gold); }
-    .king::after { content: "♔"; font-size: 15px; }
+    .nav button.active { color: var(--gold); }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="title">Shashka Online 10×10</div>
-    <div class="user" id="userName">Mehmon</div>
+    <div class="brand">Shashka Online</div>
+    <div class="pills">
+      <div class="pill" id="topRating">1149</div>
+      <div class="pill" id="topCoins">388</div>
+      <div class="pill">0💎</div>
+    </div>
   </div>
 
-  <div class="controls">
-    <div class="status" id="status">Navbat: Oqlar</div>
-    <button id="restartBtn">Qayta boshlash</button>
+  <div class="container">
+    <!-- 1. O'YIN (BOSH SAHIFA) -->
+    <section class="screen active" id="tab-play">
+      <div class="row2">
+        <div class="mode-tile tile-amber" onclick="startGame('bot')">
+          <strong>Shashka</strong>
+          <span class="muted">10×10 • Bot bilan</span>
+        </div>
+        <div class="mode-tile tile-teal" onclick="alert('Shaxmat bo‘limi tez kunda qo‘shiladi.')">
+          <strong>Shaxmat</strong>
+          <span class="badge">TEZ KUNDA</span>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="muted">🏆 <strong>holy_shakh</strong> Elo bo‘yicha №1</div>
+        <span class="badge">G‘ala</span>
+      </div>
+
+      <div class="row2">
+        <div class="mode-tile tile-rose" onclick="copyInvite()">
+          <strong>Do‘st bilan o‘yin</strong>
+          <span class="muted">Havola nusxalash</span>
+        </div>
+        <div class="mode-tile tile-purple" onclick="startGame('pvp')">
+          <strong>2 o‘yinchi</strong>
+          <span class="muted">Bitta telefonda</span>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="muted" id="greeting">Xayrli kun, Jumanazar 👑</div>
+        <h2>Har bir yurish hal qiladi.</h2>
+        <div class="muted">Reyting • 5+3 • Xalqaro 10×10</div>
+        <button class="btn-gold" onclick="startGame('bot')">▶ O‘ynash</button>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
+          <span id="gameStatus">Navbat: Oqlar</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-dark" style="width:auto;padding:7px 11px;" onclick="initBoard()">Qayta</button>
+            <button class="btn-dark" style="width:auto;padding:7px 11px;" onclick="closeGame()">Yopish</button>
+          </div>
+        </div>
+        <div class="board" id="board"></div>
+      </div>
+    </section>
+
+    <!-- 2. PROFIL -->
+    <section class="screen" id="tab-profile">
+      <div class="card">
+        <div class="profile-head">
+          <div class="avatar" id="avatarLetter">J</div>
+          <div>
+            <div class="badge">● onlayn</div>
+            <h2 style="margin:6px 0 2px;" id="profileName">JUMANAZAR</h2>
+            <div class="muted">Liga: Havaskor • Unvon: Debyutant</div>
+          </div>
+        </div>
+        <div class="stats3">
+          <div><strong id="statRating">1149</strong><div class="muted">Reyting</div></div>
+          <div><strong id="statGames">9</strong><div class="muted">O‘yinlar</div></div>
+          <div><strong>38 daq</strong><div class="muted">Vaqt</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <strong>So‘nggi o‘yinlar</strong>
+        <div class="muted" style="margin-top:8px;">✕ ✓ ✕ ✕ ✕</div>
+      </div>
+    </section>
+
+    <!-- 3. TURNIR -->
+    <section class="screen" id="tab-tournaments">
+      <div class="card">
+        <h2 style="margin:0 0 6px;">Turnirlar</h2>
+        <div class="muted">Har 3 soatda rasmiy turnir • chipta 10 tanga</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>⚡ Arena 12:00</strong>
+          <span class="badge">YANGI</span>
+        </div>
+        <div class="muted" style="margin-top:6px;">3+2 • Kamida 4 o‘yinchi • Fond: 270 tanga</div>
+        <button class="btn-gold" style="margin-top:10px;" onclick="alert('Turnirga ro‘yxatdan o‘tildi (demo).')">Ro‘yxatdan o‘tish</button>
+      </div>
+    </section>
+
+    <!-- 4. REYTING -->
+    <section class="screen" id="tab-rating">
+      <div class="card">
+        <div class="muted">Oy sovrini (demo)</div>
+        <strong style="font-size:20px;color:var(--gold);">1 000 000 so‘m</strong>
+      </div>
+      <div class="podium">
+        <div class="pod"><strong>Dr.Abdullajon</strong><div class="muted">1868</div><div>2</div></div>
+        <div class="pod pod-1"><strong>holy_shakh</strong><div class="muted">1877</div><div>1</div></div>
+        <div class="pod"><strong>Umar</strong><div class="muted">1845</div><div>3</div></div>
+      </div>
+      <div class="list-item"><span>#14183 <strong id="ratingName">Jumanazar</strong></span><span class="badge" id="ratingPts">1149 PTS</span></div>
+    </section>
+
+    <!-- 5. MENYU -->
+    <section class="screen" id="tab-menu">
+      <div class="list-item" onclick="switchTab('play'); startGame('bot');">
+        <div><strong>🤖 Bot bilan o‘yin</strong><div class="muted">4 ta qiyinlik darajasi</div></div>
+        <span>›</span>
+      </div>
+      <div class="list-item" onclick="switchTab('play'); startGame('pvp');">
+        <div><strong>👥 Bitta telefonda 2 o‘yinchi</strong><div class="muted">Navbat bilan yuring</div></div>
+        <span>›</span>
+      </div>
+      <div class="list-item" onclick="claimBonus()">
+        <div><strong>🎁 Kunlik bonus</strong><div class="muted" id="bonusText">+25 tanga olish</div></div>
+        <span>›</span>
+      </div>
+    </section>
   </div>
 
-  <div class="board" id="board"></div>
+  <nav class="nav">
+    <button onclick="switchTab('profile')" id="nav-profile">👤<span>Profil</span></button>
+    <button class="active" onclick="switchTab('play')" id="nav-play">👑<span>O‘yin</span></button>
+    <button onclick="switchTab('tournaments')" id="nav-tournaments">🏆<span>Turnir</span></button>
+    <button onclick="switchTab('rating')" id="nav-rating">📊<span>Reyting</span></button>
+    <button onclick="switchTab('menu')" id="nav-menu">⊞<span>Menyu</span></button>
+  </nav>
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const u = tg.initDataUnsafe?.user;
-      if (u?.first_name) {
-        document.getElementById("userName").textContent = u.first_name;
-      }
+    const userName = tg?.initDataUnsafe?.user?.first_name || "Jumanazar";
+    document.getElementById("greeting").textContent = `Xayrli kun, ${userName} 👑`;
+    document.getElementById("profileName").textContent = userName.toUpperCase();
+    document.getElementById("ratingName").textContent = userName;
+    document.getElementById("avatarLetter").textContent = userName[0]?.toUpperCase() || "J";
+    tg?.ready(); tg?.expand();
+
+    let coins = Number(localStorage.getItem("sh_coins") || 388);
+    let rating = Number(localStorage.getItem("sh_rating") || 1149);
+    let games = Number(localStorage.getItem("sh_games") || 9);
+    function syncStats() {
+      localStorage.setItem("sh_coins", coins);
+      localStorage.setItem("sh_rating", rating);
+      localStorage.setItem("sh_games", games);
+      document.getElementById("topCoins").textContent = coins;
+      document.getElementById("topRating").textContent = rating;
+      document.getElementById("statRating").textContent = rating;
+      document.getElementById("statGames").textContent = games;
+      document.getElementById("ratingPts").textContent = `${rating} PTS`;
+    }
+    syncStats();
+
+    function switchTab(tab) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+    }
+    function claimBonus() {
+      coins += 25; syncStats();
+      document.getElementById("bonusText").textContent = "✓ Olindi (+25)";
+    }
+    function copyInvite() {
+      const link = "https://t.me/shashka10x10_bot";
+      navigator.clipboard?.writeText(link);
+      alert("Havola nusxalandi: " + link);
     }
 
     const SIZE = 10;
-    let board = [];
-    let turn = "w"; // w = oq, b = qora
-    let selected = null;
-    let hints = [];
+    let board = [], turn = "w", selected = null, hints = [], mode = "bot";
+    function startGame(m) {
+      mode = m;
+      document.getElementById("boardWrap").classList.add("active");
+      initBoard();
+      document.getElementById("boardWrap").scrollIntoView({ behavior: "smooth" });
+    }
+    function closeGame() { document.getElementById("boardWrap").classList.remove("active"); }
 
     function initBoard() {
       board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-      for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < SIZE; c++) {
-          if ((r + c) % 2 === 1) board[r][c] = { color: "b", king: false };
-        }
-      }
-      for (let r = 6; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
-          if ((r + c) % 2 === 1) board[r][c] = { color: "w", king: false };
-        }
-      }
-      turn = "w";
-      selected = null;
-      hints = [];
-      render();
+      for (let r = 0; r < 4; r++) for (let c = 0; c < SIZE; c++) if ((r + c) % 2 === 1) board[r][c] = { color: "b", king: false };
+      for (let r = 6; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if ((r + c) % 2 === 1) board[r][c] = { color: "w", king: false };
+      turn = "w"; selected = null; hints = [];
+      renderBoard();
     }
 
     function getMoves(r, c) {
-      const p = board[r][c];
-      if (!p) return [];
-      const dirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
-      const captures = [];
-      const normals = [];
-
+      const p = board[r][c]; if (!p) return [];
+      const dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+      const caps = [], norms = [];
       for (const [dr, dc] of dirs) {
-        const nr = r + dr;
-        const nc = c + dc;
-        const jr = r + dr * 2;
-        const jc = c + dc * 2;
-        if (
-          jr >= 0 && jr < SIZE && jc >= 0 && jc < SIZE &&
-          board[nr]?.[nc] && board[nr][nc].color !== p.color &&
-          !board[jr][jc]
-        ) {
-          captures.push({ r: jr, c: jc, cap: { r: nr, c: nc } });
+        const nr = r + dr, nc = c + dc, jr = r + dr*2, jc = c + dc*2;
+        if (jr>=0 && jr<SIZE && jc>=0 && jc<SIZE && board[nr]?.[nc] && board[nr][nc].color !== p.color && !board[jr][jc]) {
+          caps.push({ r: jr, c: jc, cap: { r: nr, c: nc } });
         }
-        const validDir = p.king || (p.color === "w" ? dr === -1 : dr === 1);
-        if (validDir && nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !board[nr][nc]) {
-          normals.push({ r: nr, c: nc, cap: null });
+        if ((p.king || (p.color==="w" ? dr===-1 : dr===1)) && nr>=0 && nr<SIZE && nc>=0 && nc<SIZE && !board[nr][nc]) {
+          norms.push({ r: nr, c: nc, cap: null });
         }
       }
-      return captures.length ? captures : normals;
+      return caps.length ? caps : norms;
     }
 
-    function render() {
-      const el = document.getElementById("board");
-      el.innerHTML = "";
-      for (let r = 0; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
-          const cell = document.createElement("div");
-          cell.className = `cell ${(r + c) % 2 === 0 ? "light" : "dark"}`;
-          if (selected && selected.r === r && selected.c === c) cell.classList.add("selected");
-          if (hints.some(h => h.r === r && h.c === c)) cell.classList.add("hint");
+    function renderBoard() {
+      const el = document.getElementById("board"); el.innerHTML = "";
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        const cell = document.createElement("div");
+        cell.className = `cell ${(r+c)%2===0 ? "light" : "dark"}`;
+        if (selected?.r===r && selected?.c===c) cell.classList.add("selected");
+        if (hints.some(h => h.r===r && h.c===c)) cell.classList.add("hint");
+        const p = board[r][c];
+        if (p) {
+          const piece = document.createElement("div");
+          piece.className = `piece ${p.color==="w" ? "white-piece" : "black-piece"} ${p.king ? "king" : ""}`;
+          cell.appendChild(piece);
+        }
+        cell.onclick = () => onCell(r, c);
+        el.appendChild(cell);
+      }
+      document.getElementById("gameStatus").textContent = `Navbat: ${turn==="w" ? "Oqlar" : "Qoralar"} (${mode==="bot" ? "Bot" : "2P"})`;
+    }
 
-          const p = board[r][c];
-          if (p) {
-            const piece = document.createElement("div");
-            piece.className = `piece ${p.color === "w" ? "white-piece" : "black-piece"} ${p.king ? "king" : ""}`;
-            cell.appendChild(piece);
-          }
+    function applyMove(r, c, hint) {
+      const p = board[selected.r][selected.c];
+      board[selected.r][selected.c] = null;
+      if (hint.cap) board[hint.cap.r][hint.cap.c] = null;
+      if ((p.color==="w" && r===0) || (p.color==="b" && r===SIZE-1)) p.king = true;
+      board[r][c] = p;
+      selected = null; hints = [];
+      turn = turn==="w" ? "b" : "w";
+      renderBoard();
+    }
 
-          cell.addEventListener("click", () => onCellClick(r, c));
-          el.appendChild(cell);
+    function botMove() {
+      const moves = [];
+      for (let r=0;r<SIZE;r++) for (let c=0;c<SIZE;c++) {
+        if (board[r][c]?.color==="b") {
+          for (const h of getMoves(r,c)) moves.push({ from:{r,c}, h });
         }
       }
-      document.getElementById("status").textContent =
-        `Navbat: ${turn === "w" ? "Oqlar" : "Qoralar"}`;
+      if (!moves.length) return;
+      const pick = moves[Math.floor(Math.random()*moves.length)];
+      selected = pick.from;
+      applyMove(pick.h.r, pick.h.c, pick.h);
     }
 
-    function onCellClick(r, c) {
-      const hint = hints.find(h => h.r === r && h.c === c);
+    function onCell(r, c) {
+      if (mode==="bot" && turn==="b") return;
+      const hint = hints.find(h => h.r===r && h.c===c);
       if (selected && hint) {
-        const p = board[selected.r][selected.c];
-        board[selected.r][selected.c] = null;
-        if (hint.cap) board[hint.cap.r][hint.cap.c] = null;
-        if ((p.color === "w" && r === 0) || (p.color === "b" && r === SIZE - 1)) {
-          p.king = true;
-        }
-        board[r][c] = p;
-        selected = null;
-        hints = [];
-        turn = turn === "w" ? "b" : "w";
-        render();
+        applyMove(r, c, hint);
+        if (mode==="bot" && turn==="b") setTimeout(botMove, 300);
         return;
       }
-
       const p = board[r][c];
-      if (p && p.color === turn) {
-        selected = { r, c };
-        hints = getMoves(r, c);
-      } else {
-        selected = null;
-        hints = [];
-      }
-      render();
+      if (p && p.color===turn) { selected = {r,c}; hints = getMoves(r,c); }
+      else { selected = null; hints = []; }
+      renderBoard();
     }
-
-    document.getElementById("restartBtn").addEventListener("click", initBoard);
-    initBoard();
   </script>
 </body>
 </html>
