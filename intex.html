@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shashka Online</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; background:#0d0b14; color:#fff; font-family:system-ui,sans-serif; padding-bottom:72px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#171324; border-bottom:1px solid #2e2545; }
+    .gold { color:#f5c542; font-weight:700; }
+    .page { display:none; padding:14px; max-width:460px; margin:0 auto; }
+    .page.active { display:block; }
+    .card { background:#191526; border:1px solid #2f2647; border-radius:14px; padding:14px; margin-bottom:12px; }
+    .board { width:100%; aspect-ratio:1/1; display:grid; grid-template-columns:repeat(10,1fr); border:2px solid #d4af37; border-radius:10px; overflow:hidden; }
+    .cell { display:flex; align-items:center; justify-content:center; }
+    .light { background:#2b243b; }
+    .dark { background:#13101c; }
+    .sel { outline:2px solid #f5c542; outline-offset:-2px; }
+    .piece { width:76%; height:76%; border-radius:50%; }
+    .w { background:radial-gradient(circle at 30% 30%, #fff, #c7c7c7); }
+    .b { background:radial-gradient(circle at 30% 30%, #655b7d, #1e1929); border:1px solid #9688b5; }
+    .nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,1fr); background:#141020; border-top:1px solid #2e2545; }
+    .nav button { background:none; border:none; color:#9c93b5; padding:10px 4px; font-size:12px; cursor:pointer; }
+    .nav button.active { color:#f5c542; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>Shashka Online <span class="gold">10×10</span></div>
+    <div id="userBadge" class="gold">Mehmon</div>
+  </div>
+
+  <section id="p-profil" class="page active">
+    <div class="card">
+      <h3 id="pName" style="margin:0 0 6px;">O‘yinchi</h3>
+      <div>Reyting: <span class="gold">1149</span> · Liga: Havaskor</div>
+    </div>
+    <div class="card">
+      <div>O‘yinlar: <b>9</b> · Vaqt: <b>38 daq</b></div>
+      <div style="margin-top:6px;">So‘nggi: ✕ ✓ ✕ ✕ ✕</div>
+    </div>
+  </section>
+
+  <section id="p-oyin" class="page">
+    <div class="card">
+      <div style="margin-bottom:8px; color:#cfc7e6;">Toshni bosib, bo‘sh qora katakka bosing:</div>
+      <div id="board" class="board"></div>
+    </div>
+  </section>
+
+  <section id="p-turnir" class="page">
+    <div class="card">
+      <h3 style="margin:0 0 6px;">Arena 12:00</h3>
+      <div>Format: 3+2 · Chipta: <span class="gold">10</span></div>
+    </div>
+  </section>
+
+  <section id="p-reyting" class="page">
+    <div class="card">
+      <h3 style="margin:0 0 8px;">TOP Reyting</h3>
+      <div>1. holy_shakh — <span class="gold">1877</span></div>
+      <div>2. Dr.Abdullajon — 1868</div>
+      <div>3. Umar — 1845</div>
+    </div>
+  </section>
+
+  <section id="p-menyu" class="page">
+    <div class="card">
+      <div>• Omad g‘ildiragi</div>
+      <div>• Kunlik bonus</div>
+      <div>• Do‘kon va Vazifalar</div>
+
+      
