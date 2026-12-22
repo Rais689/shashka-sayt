@@ -1,75 +1,237 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shashka Online</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shashka Online 10×10</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { margin:0; background:#0d0b14; color:#fff; font-family:system-ui,sans-serif; padding-bottom:72px; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#171324; border-bottom:1px solid #2e2545; }
-    .gold { color:#f5c542; font-weight:700; }
-    .page { display:none; padding:14px; max-width:460px; margin:0 auto; }
-    .page.active { display:block; }
-    .card { background:#191526; border:1px solid #2f2647; border-radius:14px; padding:14px; margin-bottom:12px; }
-    .board { width:100%; aspect-ratio:1/1; display:grid; grid-template-columns:repeat(10,1fr); border:2px solid #d4af37; border-radius:10px; overflow:hidden; }
-    .cell { display:flex; align-items:center; justify-content:center; }
-    .light { background:#2b243b; }
-    .dark { background:#13101c; }
-    .sel { outline:2px solid #f5c542; outline-offset:-2px; }
-    .piece { width:76%; height:76%; border-radius:50%; }
-    .w { background:radial-gradient(circle at 30% 30%, #fff, #c7c7c7); }
-    .b { background:radial-gradient(circle at 30% 30%, #655b7d, #1e1929); border:1px solid #9688b5; }
-    .nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5,1fr); background:#141020; border-top:1px solid #2e2545; }
-    .nav button { background:none; border:none; color:#9c93b5; padding:10px 4px; font-size:12px; cursor:pointer; }
-    .nav button.active { color:#f5c542; font-weight:700; }
+    :root {
+      --bg: #0b0b0f;
+      --card: #161522;
+      --gold: #f5c542;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --light-sq: #2b293d;
+      --dark-sq: #14131c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      gap: 12px;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 197, 66, 0.25);
+    }
+    .title { font-weight: 700; color: var(--gold); }
+    .user { font-size: 14px; color: var(--muted); }
+    .controls {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status { font-size: 14px; color: var(--text); }
+    .board {
+      width: min(94vw, 520px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .light { background: var(--light-sq); }
+    .dark { background: var(--dark-sq); }
+    .selected { outline: 3px solid var(--gold); outline-offset: -3px; }
+    .hint::after {
+      content: "";
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: rgba(245, 197, 66, 0.65);
+    }
+    .piece {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    }
+    .white-piece { background: #f8fafc; color: #111; border: 2px solid #cbd5e1; }
+    .black-piece { background: #1f2937; color: var(--gold); border: 2px solid var(--gold); }
+    .king::after { content: "♔"; font-size: 15px; }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div>Shashka Online <span class="gold">10×10</span></div>
-    <div id="userBadge" class="gold">Mehmon</div>
+    <div class="title">Shashka Online 10×10</div>
+    <div class="user" id="userName">Mehmon</div>
   </div>
 
-  <section id="p-profil" class="page active">
-    <div class="card">
-      <h3 id="pName" style="margin:0 0 6px;">O‘yinchi</h3>
-      <div>Reyting: <span class="gold">1149</span> · Liga: Havaskor</div>
-    </div>
-    <div class="card">
-      <div>O‘yinlar: <b>9</b> · Vaqt: <b>38 daq</b></div>
-      <div style="margin-top:6px;">So‘nggi: ✕ ✓ ✕ ✕ ✕</div>
-    </div>
-  </section>
+  <div class="controls">
+    <div class="status" id="status">Navbat: Oqlar</div>
+    <button id="restartBtn">Qayta boshlash</button>
+  </div>
 
-  <section id="p-oyin" class="page">
-    <div class="card">
-      <div style="margin-bottom:8px; color:#cfc7e6;">Toshni bosib, bo‘sh qora katakka bosing:</div>
-      <div id="board" class="board"></div>
-    </div>
-  </section>
+  <div class="board" id="board"></div>
 
-  <section id="p-turnir" class="page">
-    <div class="card">
-      <h3 style="margin:0 0 6px;">Arena 12:00</h3>
-      <div>Format: 3+2 · Chipta: <span class="gold">10</span></div>
-    </div>
-  </section>
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe?.user;
+      if (u?.first_name) {
+        document.getElementById("userName").textContent = u.first_name;
+      }
+    }
 
-  <section id="p-reyting" class="page">
-    <div class="card">
-      <h3 style="margin:0 0 8px;">TOP Reyting</h3>
-      <div>1. holy_shakh — <span class="gold">1877</span></div>
-      <div>2. Dr.Abdullajon — 1868</div>
-      <div>3. Umar — 1845</div>
-    </div>
-  </section>
+    const SIZE = 10;
+    let board = [];
+    let turn = "w"; // w = oq, b = qora
+    let selected = null;
+    let hints = [];
 
-  <section id="p-menyu" class="page">
-    <div class="card">
-      <div>• Omad g‘ildiragi</div>
-      <div>• Kunlik bonus</div>
-      <div>• Do‘kon va Vazifalar</div>
+    function initBoard() {
+      board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if ((r + c) % 2 === 1) board[r][c] = { color: "b", king: false };
+        }
+      }
+      for (let r = 6; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if ((r + c) % 2 === 1) board[r][c] = { color: "w", king: false };
+        }
+      }
+      turn = "w";
+      selected = null;
+      hints = [];
+      render();
+    }
 
-      
+    function getMoves(r, c) {
+      const p = board[r][c];
+      if (!p) return [];
+      const dirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+      const captures = [];
+      const normals = [];
+
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        const jr = r + dr * 2;
+        const jc = c + dc * 2;
+        if (
+          jr >= 0 && jr < SIZE && jc >= 0 && jc < SIZE &&
+          board[nr]?.[nc] && board[nr][nc].color !== p.color &&
+          !board[jr][jc]
+        ) {
+          captures.push({ r: jr, c: jc, cap: { r: nr, c: nc } });
+        }
+        const validDir = p.king || (p.color === "w" ? dr === -1 : dr === 1);
+        if (validDir && nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !board[nr][nc]) {
+          normals.push({ r: nr, c: nc, cap: null });
+        }
+      }
+      return captures.length ? captures : normals;
+    }
+
+    function render() {
+      const el = document.getElementById("board");
+      el.innerHTML = "";
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const cell = document.createElement("div");
+          cell.className = `cell ${(r + c) % 2 === 0 ? "light" : "dark"}`;
+          if (selected && selected.r === r && selected.c === c) cell.classList.add("selected");
+          if (hints.some(h => h.r === r && h.c === c)) cell.classList.add("hint");
+
+          const p = board[r][c];
+          if (p) {
+            const piece = document.createElement("div");
+            piece.className = `piece ${p.color === "w" ? "white-piece" : "black-piece"} ${p.king ? "king" : ""}`;
+            cell.appendChild(piece);
+          }
+
+          cell.addEventListener("click", () => onCellClick(r, c));
+          el.appendChild(cell);
+        }
+      }
+      document.getElementById("status").textContent =
+        `Navbat: ${turn === "w" ? "Oqlar" : "Qoralar"}`;
+    }
+
+    function onCellClick(r, c) {
+      const hint = hints.find(h => h.r === r && h.c === c);
+      if (selected && hint) {
+        const p = board[selected.r][selected.c];
+        board[selected.r][selected.c] = null;
+        if (hint.cap) board[hint.cap.r][hint.cap.c] = null;
+        if ((p.color === "w" && r === 0) || (p.color === "b" && r === SIZE - 1)) {
+          p.king = true;
+        }
+        board[r][c] = p;
+        selected = null;
+        hints = [];
+        turn = turn === "w" ? "b" : "w";
+        render();
+        return;
+      }
+
+      const p = board[r][c];
+      if (p && p.color === turn) {
+        selected = { r, c };
+        hints = getMoves(r, c);
+      } else {
+        selected = null;
+        hints = [];
+      }
+      render();
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", initBoard);
+    initBoard();
+  </script>
+</body>
+</html>
